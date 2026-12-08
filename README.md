@@ -79,8 +79,6 @@ Both X11 and Wayland sessions are supported. Self-update is Windows-only (releas
 files), so on Linux rebuild from source to pick up a new version (`git pull && cargo build --release`).
 The map itself comes from gurista.co.uk either way, so new map features need no rebuild.
 
-The intel-channel tracker (reading EVE chat logs) is Windows-only for now.
-
 ## Legal
 
 EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights reserved. Used with permission. This project is not affiliated with CCP. Code under the [MIT licence](LICENSE).
