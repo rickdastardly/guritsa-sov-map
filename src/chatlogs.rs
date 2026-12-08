@@ -17,6 +17,11 @@ fn dirs() -> Vec<PathBuf> {
         let h = u.home_dir();
         v.push(h.join("Documents").join("EVE").join("logs").join("Chatlogs"));
         v.push(h.join("OneDrive").join("Documents").join("EVE").join("logs").join("Chatlogs"));
+        // Linux: EVE through Steam (Proton) keeps its Documents folder inside the game's Wine prefix
+        #[cfg(not(windows))]
+        for steam in [h.join(".steam").join("steam"), h.join(".local").join("share").join("Steam")] {
+            v.push(steam.join("steamapps/compatdata/8500/pfx/drive_c/users/steamuser/Documents/EVE/logs/Chatlogs"));
+        }
     }
     v.sort();
     v.dedup();

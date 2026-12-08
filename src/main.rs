@@ -6,6 +6,7 @@
 // offline from cache, and self-update of the app itself (a ~300-byte check every 6 hours).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod chatlogs;
 mod update;
 
 use serde_json::{json, Value};
@@ -33,6 +34,7 @@ enum Ev {
     InstallUpdate,
     Fullscreen,
     Open(String),
+    Chat(String),
 }
 
 fn dirs() -> Option<directories::ProjectDirs> { directories::ProjectDirs::from("uk.co", "Gurista", "SovMap") }
@@ -146,6 +148,10 @@ fn main() {
     };
     window.set_visible(true);
 
+    // Intel channels: new chat-log text goes to the page (SovMapDesktop.chat in desktop.js), which parses it.
+    let p_chat = proxy.clone();
+    let chat_resync = chatlogs::spawn(move |batch| { let _ = p_chat.send_event(Ev::Chat(batch)); });
+
     let p_upd = proxy.clone();
     update::spawn_checker(move |m| { let _ = p_upd.send_event(Ev::Upd(m)); });
 
@@ -179,6 +185,8 @@ fn main() {
             Event::UserEvent(ev) => match ev {
                 Ev::Ready => {
                     page_ready = true;
+                    // a (re)loaded page starts empty: send the channel headers and recent Local again
+                    chat_resync.store(true, std::sync::atomic::Ordering::SeqCst);
                     if let Some(r) = &pending { show_update(&webview, r); }
                 }
                 Ev::Upd(UpdMsg::Available(r)) => {
@@ -202,6 +210,10 @@ fn main() {
                     window.set_fullscreen(if window.fullscreen().is_some() { None } else { Some(Fullscreen::Borderless(None)) });
                 }
                 Ev::Open(url) => open_external(&url),
+                Ev::Chat(batch) => {
+                    // before the page is ready it would be lost; the resync on Ready sends it again
+                    if page_ready { let _ = webview.evaluate_script(&format!("window.SovMapDesktop&&SovMapDesktop.chat({batch})")); }
+                }
             },
             _ => {}
         }

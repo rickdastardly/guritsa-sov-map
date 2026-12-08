@@ -1,4 +1,4 @@
-Unreleased: Builds and runs on Linux from source (WebKitGTK, X11 and Wayland); self-update stays Windows-only. Windows builds are unchanged.
+0.2.6: Intel channels work in the app again (the chat-log reader wasn't switched on in 0.2.5). The app also builds and runs on Linux from source (WebKitGTK, X11 and Wayland, chat logs from Steam/Proton); self-update stays Windows-only.
 
 0.2.5: Runs on any Windows 10/11 PC out of the box: no Visual C++ runtime needed, and the installer sets up Microsoft Edge WebView2 by itself if it's missing.
 
