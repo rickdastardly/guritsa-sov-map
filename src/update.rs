@@ -34,6 +34,8 @@ pub fn cleanup() {
 }
 
 pub fn spawn_checker(tx: impl Fn(UpdMsg) + Send + 'static) {
+    // Releases are published as a Windows .exe; there is nothing to self-update elsewhere.
+    if !cfg!(windows) { return; }
     std::thread::spawn(move || {
         let a = agent();
         loop {
@@ -51,6 +53,8 @@ pub fn spawn_checker(tx: impl Fn(UpdMsg) + Send + 'static) {
 
 /// Download and swap in the new exe. Sends Ready when the app should restart.
 pub fn install(r: Release, tx: impl Fn(UpdMsg) + Send + 'static) {
+    // Guard against ever replacing a non-Windows binary with the downloaded .exe.
+    if !cfg!(windows) { tx(UpdMsg::Failed("self-update is only available on Windows".into())); return; }
     std::thread::spawn(move || {
         let res = (|| -> Result<(), String> {
             let exe = std::env::current_exe().map_err(|e| e.to_string())?;

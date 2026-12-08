@@ -1,6 +1,6 @@
 # Gurista - Sov Map
 
-**A live EVE Online sovereignty map for Windows.** Every sov holding, ADM and sov fight in New Eden, plus live kills, battles, gatecamps, activity, route and jump planning, killboard, intel tools and an intel-channel tracker, in a fast, lightweight desktop app.
+**A live EVE Online sovereignty map for Windows** (and Linux, built from source). Every sov holding, ADM and sov fight in New Eden, plus live kills, battles, gatecamps, activity, route and jump planning, killboard, intel tools and an intel-channel tracker, in a fast, lightweight desktop app.
 
 ![Gurista - Sov Map](assets/icon-256.png)
 
@@ -54,11 +54,32 @@ Output in `dist\`: the portable `GuristaSovMap.exe`, the installer, and `dist\ap
 
 | File | What |
 |---|---|
-| `src/main.rs` | Window (tao) + Edge WebView2 (wry), window state, links, updates |
+| `src/main.rs` | Window (tao) + webview (wry: Edge WebView2 on Windows, WebKitGTK on Linux), window state, links, updates |
 | `src/desktop.js` | Script injected into the map: hides web install prompts, update prompt, intel bridge |
 | `src/chatlogs.rs` | Tails EVE chat logs for the intel-channel tracker |
-| `src/update.rs` | Self-update from gurista.co.uk/sov-map/app/latest.json |
+| `src/update.rs` | Self-update from gurista.co.uk/sov-map/app/latest.json (Windows only) |
 | `installer.iss` | Inno Setup installer |
+
+### Linux
+
+The same source builds on Linux, where wry uses WebKitGTK instead of Edge WebView2. Install the
+WebKitGTK 4.1 development package first:
+
+```sh
+# Fedora
+sudo dnf install webkit2gtk4.1-devel
+# Debian / Ubuntu
+sudo apt install libwebkit2gtk-4.1-dev
+
+cargo build --release
+./target/release/sovmap
+```
+
+Both X11 and Wayland sessions are supported. Self-update is Windows-only (releases are `.exe`
+files), so on Linux rebuild from source to pick up a new version (`git pull && cargo build --release`).
+The map itself comes from gurista.co.uk either way, so new map features need no rebuild.
+
+The intel-channel tracker (reading EVE chat logs) is Windows-only for now.
 
 ## Legal
 

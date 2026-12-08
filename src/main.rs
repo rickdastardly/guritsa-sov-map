@@ -1,9 +1,9 @@
 // Gurista Sov Map: desktop app.
-// A native window around the real gurista.co.uk/sov-map (Edge WebView2, built into Windows),
-// so the app is always an exact copy of the site and every site update reaches it instantly,
-// with nothing to download. On top: dark native frame, remembered window size and position,
-// F11 fullscreen, outside links open in your browser, offline from cache, and self-update of the
-// app itself (a ~300-byte check every 6 hours).
+// A native window around the real gurista.co.uk/sov-map, so the app is always an exact copy of
+// the site and every site update reaches it instantly, with nothing to download. The webview is
+// Edge WebView2 on Windows, WKWebView on macOS and WebKitGTK on Linux. On top: dark native frame,
+// remembered window size and position, F11 fullscreen, outside links open in your browser,
+// offline from cache, and self-update of the app itself (a ~300-byte check every 6 hours).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod update;
@@ -16,6 +16,12 @@ use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tao::window::{Fullscreen, Icon, Theme, WindowBuilder};
 use update::{Release, UpdMsg};
 use wry::{NewWindowResponse, WebContext, WebViewBuilder};
+// On Windows/macOS the webview is attached to the native window handle; on Linux wry uses
+// WebKitGTK and must be packed into the GTK container that tao creates for the window.
+#[cfg(not(any(windows, target_os = "macos", target_os = "ios", target_os = "android")))]
+use tao::platform::unix::WindowExtUnix;
+#[cfg(not(any(windows, target_os = "macos", target_os = "ios", target_os = "android")))]
+use wry::WebViewBuilderExtUnix;
 
 const START: &str = "https://gurista.co.uk/sov-map/";
 const SITE: &str = "https://gurista.co.uk/sov-map";
@@ -79,14 +85,15 @@ fn main() {
     }
     let window = match wb.build(&event_loop) { Ok(w) => w, Err(e) => { eprintln!("window: {e}"); return; } };
 
-    // WebView2 keeps its cache here (not next to the .exe, which may be read-only).
+    // The web engine (WebView2 / WebKitGTK) keeps its cache here, not next to the binary,
+    // which may live in a read-only install directory.
     let data_dir = dirs().map(|d| d.data_local_dir().join("WebView2"));
     let mut ctx = WebContext::new(data_dir);
     let script = include_str!("desktop.js").replace("__VERSION__", update::VERSION);
 
     let p_ipc = proxy.clone();
     let p_nav = proxy.clone();
-    let webview = WebViewBuilder::new_with_web_context(&mut ctx)
+    let builder = WebViewBuilder::new_with_web_context(&mut ctx)
         .with_url(START)
         .with_background_color((5, 7, 10, 255))
         .with_initialization_script(script)
@@ -109,14 +116,31 @@ fn main() {
         .with_new_window_req_handler(move |url: String, _features| {
             open_external(&url);
             NewWindowResponse::Deny
-        })
-        .build(&window);
+        });
+
+    // WebView2 (Windows) / WKWebView (macOS) attach to the native window handle. On Linux,
+    // wry is backed by WebKitGTK: build(&window) needs an X11 window id, which doesn't exist
+    // until the GTK window is realised (and doesn't exist at all on Wayland). Packing the
+    // WebView into tao's GTK vbox works on both X11 and Wayland and keeps it sized with the
+    // window -- this is wry's own recommended Linux path (see WebViewBuilderExtUnix::build_gtk).
+    #[cfg(any(windows, target_os = "macos", target_os = "ios", target_os = "android"))]
+    let webview = builder.build(&window);
+    #[cfg(not(any(windows, target_os = "macos", target_os = "ios", target_os = "android")))]
+    let webview = {
+        let vbox = window.default_vbox().expect("tao window has no default GTK vbox");
+        builder.build_gtk(vbox)
+    };
     let webview = match webview {
         Ok(w) => w,
         Err(e) => {
             eprintln!("webview: {e}");
-            // Most likely the Edge WebView2 runtime is missing (rare on Windows 10/11).
-            open_external("https://developer.microsoft.com/microsoft-edge/webview2/#download");
+            #[cfg(windows)]
+            {
+                // Most likely the Edge WebView2 runtime is missing (rare on Windows 10/11).
+                open_external("https://developer.microsoft.com/microsoft-edge/webview2/#download");
+            }
+            #[cfg(not(any(windows, target_os = "macos", target_os = "ios", target_os = "android")))]
+            eprintln!("This needs WebKitGTK (e.g. libwebkit2gtk-4.1-0) installed to show the webview.");
             return;
         }
     };
