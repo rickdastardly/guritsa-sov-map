@@ -75,5 +75,23 @@ $latest = [ordered]@{
   notes        = $notes
 }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot "$app\latest.json"), ($latest | ConvertTo-Json))
+
+# GitHub release folder: release\v<version>\ with the versioned names the app's updater looks for.
+# Add NOTES.md, copy the folder into the repository's release\ and push it to main to publish.
+$rel = "release\v$version"
+New-Item -ItemType Directory -Force $rel | Out-Null
+Copy-Item "$app\$exeName" "$rel\$exeName" -Force
+Copy-Item "$app\$setupName" "$rel\$setupName" -Force
+$zipDir = Join-Path $env:TEMP "Gurista-Sov-Map-$version-windows"
+Remove-Item $zipDir -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $zipDir | Out-Null
+Copy-Item dist\GuristaSovMap.exe "$zipDir\GuristaSovMap.exe"
+if (Test-Path CHANGELOG.txt) { Copy-Item CHANGELOG.txt "$zipDir\CHANGELOG.txt" }
+if (Test-Path LICENSE) { Copy-Item LICENSE "$zipDir\LICENSE.txt" }
+$zipName = "Gurista-Sov-Map-$version-windows.zip"
+Compress-Archive -Path $zipDir -DestinationPath "$rel\$zipName" -Force
+$sums = foreach ($f in @($setupName, $exeName, $zipName)) { "{0}  {1}" -f (Get-FileHash "$rel\$f" -Algorithm SHA256).Hash.ToLower(), $f }
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot "$rel\SHA256SUMS.txt"), (($sums -join "`n") + "`n"))
+Write-Host "GitHub release files: $rel" -ForegroundColor Green
 Write-Host "Website files: dist\app  ->  upload to public_html/sov-map/app/" -ForegroundColor Green
 Start-Process explorer.exe (Resolve-Path dist)

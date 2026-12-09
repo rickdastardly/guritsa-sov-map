@@ -1,6 +1,6 @@
 //! Self-update. Every 6 hours (and at start-up) the app asks GitHub for the latest release of
 //! rickdastardly/guritsa-sov-map. Only when that release is newer does it offer to download the
-//! new .exe; the download is checked against the release's SHA256SUMS.txt, then the app swaps
+//! new .exe; the download must match the release's SHA256SUMS.txt, then the app swaps
 //! itself in place (Windows lets a running .exe be renamed) and restarts. The old copy is
 //! deleted on the next start, so nothing piles up on disk. If GitHub can't be reached, it falls
 //! back to the small app/latest.json file on gurista.co.uk.
@@ -119,10 +119,10 @@ pub fn install(r: Release, tx: impl Fn(UpdMsg) + Send + 'static) {
             }
             if r.size > 0 && buf.len() as u64 != r.size { return Err(format!("download incomplete ({} of {} bytes)", buf.len(), r.size)); }
             if buf.len() < 1_000_000 || &buf[0..2] != b"MZ" { return Err("download isn't a Windows program".into()); }
-            if let Some(want) = &r.sha256 {
-                let got: String = Sha256::digest(&buf).iter().map(|b| format!("{b:02x}")).collect();
-                if &got != want { return Err("download doesn't match the release checksum".into()); }
-            }
+            // Never install a download that can't be checked against the release's published hash.
+            let want = r.sha256.as_deref().ok_or("this release has no checksum for the app, so it can't be checked")?;
+            let got: String = Sha256::digest(&buf).iter().map(|b| format!("{b:02x}")).collect();
+            if got != want { return Err("download doesn't match the release checksum".into()); }
             let new = exe.with_extension("new");
             let old = exe.with_extension("old");
             std::fs::write(&new, &buf).map_err(|e| e.to_string())?;
