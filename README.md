@@ -10,7 +10,7 @@
 
 | | |
 |---|---|
-| **Sovereignty** | Territory by alliance or coalition, ADM, security, sov fights, changes, history playback |
+| **Sovereignty** | Bold influence-map territory by alliance or coalition, ADM, security, sov fights, changes, history playback |
 | **Layouts** | **Region map** (default): regions laid out like the in-game region map, with Pochven as its triangle and the new player region Exordium right below it. Also **True positions** (real star positions) and **Spread out** |
 | **Live** | Kills as they happen (zKillboard), kill flashes on the map, filters |
 | **Combat** | Battles, gatecamps, PvP heat over 1h to 90 days |

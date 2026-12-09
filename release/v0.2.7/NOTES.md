@@ -16,6 +16,9 @@ Already on 0.2.5 or later? The app offers this update by itself. Click **Update*
 
 ### 🗺 The map
 - **New Region map layout (now the default):** regions are laid out like the in-game region map, so each region sits where you're used to seeing it and keeps its own shape.
+- **Compact regions:** each region is drawn as a tight block so the map reads as one connected New Eden, not scattered islands.
+- **Bolder territory:** alliance space is drawn as solid, bright influence blobs that fill whole regions, so who holds what is clear at a glance.
+- **Gurista wordmark** in the top-right corner of the map.
 - **Pochven** is drawn as its triangle, one Krai per side.
 - **Exordium, the new player region,** is on the map directly below Pochven. Before, it was drawn on top of Sinq Laison and Everyshore.
 - The old **In-game layout** checkbox is now a **Layout** menu in the bottom bar: **Region map**, **True positions** (real star positions seen from above) or **Spread out**. Your choice is remembered.
