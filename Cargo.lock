@@ -868,10 +868,11 @@ dependencies = [
 
 [[package]]
 name = "gurista-sov-map"
-version = "0.2.6"
+version = "0.2.7"
 dependencies = [
  "directories",
  "serde_json",
+ "sha2",
  "tao",
  "ureq",
  "winresource",
