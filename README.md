@@ -10,7 +10,8 @@
 
 | | |
 |---|---|
-| **Sovereignty** | Territory by alliance or coalition, ADM, security, sov fights, changes, history playback, true in-game star positions |
+| **Sovereignty** | Bold influence-map territory by alliance or coalition, ADM, security, sov fights, changes, history playback |
+| **Layouts** | **Region map** (default): regions laid out like the in-game region map, with Pochven as its triangle and the new player region Exordium right below it. Also **True positions** (real star positions) and **Spread out** |
 | **Live** | Kills as they happen (zKillboard), kill flashes on the map, filters |
 | **Combat** | Battles, gatecamps, PvP heat over 1h to 90 days |
 | **Activity** | Jumps, ship kills, pod kills and NPC kills per system |
@@ -28,7 +29,9 @@
 
 **Needs:** Windows 10 or 11 (64-bit). That's it: the app has no runtime DLLs to install, and the installer sets up Microsoft Edge WebView2 (the engine that draws the map) by itself if your PC doesn't have it yet. The portable version opens Microsoft's download page for WebView2 if it's ever missing.
 
-The app keeps itself up to date: it checks a tiny file every 6 hours and offers a one-click update when there's a new version. Map data comes from [gurista.co.uk](https://gurista.co.uk/sov-map/), so new map features arrive without updating the app at all.
+The app keeps itself up to date from **GitHub Releases**: at start-up and every 6 hours it asks GitHub for the [latest release](https://github.com/rickdastardly/guritsa-sov-map/releases/latest). When there's a newer version it offers a one-click update. The download is checked against the release's `SHA256SUMS.txt`, then the app swaps itself in and restarts. If GitHub can't be reached it falls back to gurista.co.uk/sov-map/app/latest.json.
+
+The map itself is the live [gurista.co.uk/sov-map](https://gurista.co.uk/sov-map/) page shown in the app's window, so map changes (like the region map layout) appear in the app as soon as they're on the website, with no app update.
 
 ## Privacy
 
@@ -39,7 +42,7 @@ No account, no tracking. The app talks to gurista.co.uk (map data) and CCP's pub
 Each release lists SHA-256 hashes. In PowerShell:
 
 ```powershell
-Get-FileHash .\GuristaSovMap-Setup-0.2.5.exe
+Get-FileHash .\GuristaSovMap-Setup-0.2.7.exe
 ```
 
 ## Build it yourself
@@ -57,7 +60,7 @@ Output in `dist\`: the portable `GuristaSovMap.exe`, the installer, and `dist\ap
 | `src/main.rs` | Window (tao) + webview (wry: Edge WebView2 on Windows, WebKitGTK on Linux), window state, links, updates |
 | `src/desktop.js` | Script injected into the map: hides web install prompts, update prompt, intel bridge |
 | `src/chatlogs.rs` | Tails EVE chat logs for the intel-channel tracker |
-| `src/update.rs` | Self-update from gurista.co.uk/sov-map/app/latest.json (Windows only) |
+| `src/update.rs` | Self-update from the latest GitHub release, checksum-verified, with gurista.co.uk/sov-map/app/latest.json as a fallback (Windows only) |
 | `installer.iss` | Inno Setup installer |
 
 ### Linux
@@ -78,6 +81,14 @@ cargo build --release
 Both X11 and Wayland sessions are supported. Self-update is Windows-only (releases are `.exe`
 files), so on Linux rebuild from source to pick up a new version (`git pull && cargo build --release`).
 The map itself comes from gurista.co.uk either way, so new map features need no rebuild.
+
+## Releasing a new version
+
+1. Bump `version` in `Cargo.toml` and add a line to the top of `CHANGELOG.txt`.
+2. Run `build.ps1`.
+3. Add a `release/v<version>/` folder with `GuristaSovMap-<version>.exe`, the setup `.exe`, the `.zip`, `SHA256SUMS.txt` and `NOTES.md`, and push it to `main`.
+
+The release workflow publishes the GitHub release, and every installed app offers the update within 6 hours. The portable exe must be named `GuristaSovMap-<version>.exe` and listed in `SHA256SUMS.txt`, because that's what the app looks for.
 
 ## Legal
 

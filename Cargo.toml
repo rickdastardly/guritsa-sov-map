@@ -1,6 +1,6 @@
 [package]
 name = "gurista-sov-map"
-version = "0.2.6"
+version = "0.2.7"
 edition = "2021"
 description = "Gurista Sov Map — EVE Online sovereignty map for the desktop"
 license = "MIT"
@@ -15,6 +15,7 @@ tao = "0.37"
 wry = "0.57"
 ureq = "2"
 serde_json = "1"
+sha2 = "0.10"
 directories = "5"
 
 # The earlier fully-native (egui) version is kept in src-egui/ for reference; it isn't built.
