@@ -1,3 +1,5 @@
+0.3.2: An "Update now" button in the top bar: one click checks GitHub for a newer version and, if there is one, downloads it, checks it against the release checksum and restarts into it. The app also looks for updates every hour instead of every 6 hours. On the map (live for everyone from the website): smoother panning and zooming, system names show again when zoomed in, and coalition boxes list each alliance's pilots and sov systems in labelled columns, without scroll bars.
+
 0.3.1: A cleaner, faster map: highsec stays together as one compact block and is never painted as sov, the unclaimable Jove regions are black like on verite.space, split territory such as Dracarys joins up again, missing alliance names now show, and panning is much smoother. New look with a starfield, gate lines in the owner's colour and glowing names.
 
 0.2.8: The map now looks like verite.space's influence maps: sov spreads over NPC and unclaimed nullsec, split territory joins up, empire space is a clean black shape, and no more jagged black gaps. Pochven sits on its own with Exordium below it.

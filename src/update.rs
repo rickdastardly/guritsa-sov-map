@@ -1,5 +1,6 @@
-//! Self-update. Every 6 hours (and at start-up) the app asks GitHub for the latest release of
-//! rickdastardly/guritsa-sov-map. Only when that release is newer does it offer to download the
+//! Self-update. Every hour (and at start-up) the app asks GitHub for the latest release of
+//! rickdastardly/guritsa-sov-map; the "Update now" button in the top bar asks straight away.
+//! Only when that release is newer does it offer to download the
 //! new .exe; the download must match the release's SHA256SUMS.txt, then the app swaps
 //! itself in place (Windows lets a running .exe be renamed) and restarts. The old copy is
 //! deleted on the next start, so nothing piles up on disk. If GitHub can't be reached, it falls
@@ -16,7 +17,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub struct Release { pub version: String, pub url: String, pub size: u64, pub notes: String, pub sha256: Option<String> }
 
 #[derive(Debug)]
-pub enum UpdMsg { Available(Release), Progress(f32), Failed(String), Ready }
+pub enum UpdMsg { Available(Release), Progress(f32), Failed(String), Ready, UpToDate, CheckFailed }
 
 pub fn newer(a: &str, b: &str) -> bool {
     let p = |s: &str| -> Vec<u64> { s.trim_start_matches('v').split('.').map(|x| x.parse().unwrap_or(0)).collect() };
@@ -37,17 +38,35 @@ pub fn cleanup() {
     if let Ok(exe) = std::env::current_exe() { let _ = std::fs::remove_file(exe.with_extension("old")); let _ = std::fs::remove_file(exe.with_extension("new")); }
 }
 
+/// Self-update only exists for the Windows build (releases are published as a Windows .exe).
+pub const SELF_UPDATE: bool = cfg!(windows);
+
+/// The newest release: GitHub first, the gurista.co.uk copy if GitHub can't be reached.
+fn latest(a: &ureq::Agent) -> Option<Release> { from_github(a).or_else(|| from_site(a)) }
+
 pub fn spawn_checker(tx: impl Fn(UpdMsg) + Send + 'static) {
-    // Releases are published as a Windows .exe; there is nothing to self-update elsewhere.
-    if !cfg!(windows) { return; }
+    if !SELF_UPDATE { return; }
     std::thread::spawn(move || {
         let a = agent();
         loop {
-            if let Some(r) = from_github(&a).or_else(|| from_site(&a)) {
+            if let Some(r) = latest(&a) {
                 if newer(&r.version, VERSION) { tx(UpdMsg::Available(r)); }
             }
-            std::thread::sleep(Duration::from_secs(6 * 3600));
+            // One small request an hour (GitHub allows 60 an hour per address without signing in).
+            std::thread::sleep(Duration::from_secs(3600));
         }
+    });
+}
+
+/// "Update now" in the top bar: ask right away. Answers Available, UpToDate or CheckFailed.
+pub fn check_now(tx: impl Fn(UpdMsg) + Send + 'static) {
+    if !SELF_UPDATE { tx(UpdMsg::Failed("self-update is only available on Windows".into())); return; }
+    std::thread::spawn(move || {
+        tx(match latest(&agent()) {
+            Some(r) if newer(&r.version, VERSION) => UpdMsg::Available(r),
+            Some(_) => UpdMsg::UpToDate,
+            None => UpdMsg::CheckFailed,
+        });
     });
 }
 

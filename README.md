@@ -29,7 +29,7 @@
 
 **Needs:** Windows 10 or 11 (64-bit). That's it: the app has no runtime DLLs to install, and the installer sets up Microsoft Edge WebView2 (the engine that draws the map) by itself if your PC doesn't have it yet. The portable version opens Microsoft's download page for WebView2 if it's ever missing.
 
-The app keeps itself up to date from **GitHub Releases**: at start-up and every 6 hours it asks GitHub for the [latest release](https://github.com/rickdastardly/guritsa-sov-map/releases/latest). When there's a newer version it offers a one-click update. The download is checked against the release's `SHA256SUMS.txt`, then the app swaps itself in and restarts. If GitHub can't be reached it falls back to gurista.co.uk/sov-map/app/latest.json.
+The app keeps itself up to date from **GitHub Releases**: at start-up and every hour it asks GitHub for the [latest release](https://github.com/rickdastardly/guritsa-sov-map/releases/latest). When there's a newer version it offers a one-click update, and the **Update now** button in the top bar checks straight away (and installs if there's a newer version). The download is checked against the release's `SHA256SUMS.txt`, then the app swaps itself in and restarts. If GitHub can't be reached it falls back to gurista.co.uk/sov-map/app/latest.json.
 
 The map itself is the live [gurista.co.uk/sov-map](https://gurista.co.uk/sov-map/) page shown in the app's window, so map changes (like the region map layout) appear in the app as soon as they're on the website, with no app update.
 
@@ -58,7 +58,7 @@ Output in `dist\`: the portable `GuristaSovMap.exe`, the installer, and `dist\ap
 | File | What |
 |---|---|
 | `src/main.rs` | Window (tao) + webview (wry: Edge WebView2 on Windows, WebKitGTK on Linux), window state, links, updates |
-| `src/desktop.js` | Script injected into the map: hides web install prompts, update prompt, intel bridge |
+| `src/desktop.js` | Script injected into the map: hides web install prompts, Update now button and update prompt, intel bridge |
 | `src/chatlogs.rs` | Tails EVE chat logs for the intel-channel tracker |
 | `src/update.rs` | Self-update from the latest GitHub release, checksum-verified, with gurista.co.uk/sov-map/app/latest.json as a fallback (Windows only) |
 | `installer.iss` | Inno Setup installer |
@@ -88,7 +88,7 @@ The map itself comes from gurista.co.uk either way, so new map features need no 
 2. Run `build.ps1`.
 3. Add a `release/v<version>/` folder with `GuristaSovMap-<version>.exe`, the setup `.exe`, the `.zip`, `SHA256SUMS.txt` and `NOTES.md`, and push it to `main`.
 
-The release workflow publishes the GitHub release, and every installed app offers the update within 6 hours. The portable exe must be named `GuristaSovMap-<version>.exe` and listed in `SHA256SUMS.txt`, because that's what the app looks for.
+The release workflow publishes the GitHub release, and every installed app offers the update within an hour (or straight away with Update now). The portable exe must be named `GuristaSovMap-<version>.exe` and listed in `SHA256SUMS.txt`, because that's what the app looks for.
 
 ## Legal
 
