@@ -42,7 +42,7 @@ No account, no tracking. The app talks to gurista.co.uk (map data) and CCP's pub
 Each release lists SHA-256 hashes. In PowerShell:
 
 ```powershell
-Get-FileHash .\GuristaSovMap-Setup-0.2.8.exe
+Get-FileHash .\GuristaSovMap-Setup-0.3.1.exe
 ```
 
 ## Build it yourself
