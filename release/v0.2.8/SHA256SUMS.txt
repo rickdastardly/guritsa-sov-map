@@ -1,0 +1,3 @@
+eab77c29ccb40c6a4374f3a34c1a3977a1c67720e3fe2867dd2ddf01ce96e31d  GuristaSovMap-Setup-0.2.8.exe
+325008f96cc19344ba577b2db6cfb774cae1067e7616e7940620cd0075cb7aa1  GuristaSovMap-0.2.8.exe
+acd7e7e335121e7a88d064a8270c0e35a7c6ee643b984ef6dbb7c13a397d13d1  Gurista-Sov-Map-0.2.8-windows.zip
