@@ -1,3 +1,5 @@
+0.2.8: The map now looks like verite.space's influence maps: sov spreads over NPC and unclaimed nullsec, split territory joins up, empire space is a clean black shape, and no more jagged black gaps. Pochven sits on its own with Exordium below it.
+
 0.2.7: Updates now come straight from GitHub Releases and every download is checked against the release checksums before it's installed. The map has a new compact Region map layout (the default), like the in-game region map, with the new player region Exordium shown under Pochven, and bolder influence-map territory colours.
 
 0.2.6: Intel channels work in the app again (the chat-log reader wasn't switched on in 0.2.5). The app also builds and runs on Linux from source (WebKitGTK, X11 and Wayland, chat logs from Steam/Proton); self-update stays Windows-only.
