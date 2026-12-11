@@ -1,3 +1,5 @@
+0.3.1: A cleaner, faster map: highsec stays together as one compact block and is never painted as sov, the unclaimable Jove regions are black like on verite.space, split territory such as Dracarys joins up again, missing alliance names now show, and panning is much smoother. New look with a starfield, gate lines in the owner's colour and glowing names.
+
 0.2.8: The map now looks like verite.space's influence maps: sov spreads over NPC and unclaimed nullsec, split territory joins up, empire space is a clean black shape, and no more jagged black gaps. Pochven sits on its own with Exordium below it.
 
 0.2.7: Updates now come straight from GitHub Releases and every download is checked against the release checksums before it's installed. The map has a new compact Region map layout (the default), like the in-game region map, with the new player region Exordium shown under Pochven, and bolder influence-map territory colours.
