@@ -38,7 +38,7 @@ Write-Host "Installer:    dist\GuristaSovMap-Setup-$version.exe" -ForegroundColo
 
 # Website release folder: upload everything in dist\app to public_html/sov-map/app/ (cPanel).
 # The site's landing page and download page read app/latest.json, and installed apps check it
-# every 6 hours (a few hundred bytes) and only download when the version is newer.
+# as a fallback when GitHub can't be reached, and only download when the version is newer.
 $app = 'dist\app'
 New-Item -ItemType Directory -Force $app | Out-Null
 Get-ChildItem $app -Filter *.exe | Remove-Item -Force

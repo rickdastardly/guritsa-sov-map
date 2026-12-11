@@ -3,7 +3,8 @@
 // the site and every site update reaches it instantly, with nothing to download. The webview is
 // Edge WebView2 on Windows, WKWebView on macOS and WebKitGTK on Linux. On top: dark native frame,
 // remembered window size and position, F11 fullscreen, outside links open in your browser,
-// offline from cache, and self-update of the app itself (a ~300-byte check every 6 hours).
+// offline from cache, and self-update of the app itself (a small check every hour, or straight
+// away with the "Update now" button in the top bar).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod chatlogs;
@@ -91,7 +92,8 @@ fn main() {
     // which may live in a read-only install directory.
     let data_dir = dirs().map(|d| d.data_local_dir().join("WebView2"));
     let mut ctx = WebContext::new(data_dir);
-    let script = include_str!("desktop.js").replace("__VERSION__", update::VERSION);
+    let script = include_str!("desktop.js").replace("__VERSION__", update::VERSION)
+        .replace("'__SELFUPDATE__'", if update::SELF_UPDATE { "true" } else { "false" });
 
     let p_ipc = proxy.clone();
     let p_nav = proxy.clone();
@@ -158,6 +160,9 @@ fn main() {
     let mut pending: Option<Release> = None;
     let mut page_ready = false;
     let mut installing = false;
+    // Set when "Update now" is pressed before an update is known: install as soon as the check finds one.
+    let mut want_install = false;
+    let mut checking = false;
     let mut last_save = std::time::Instant::now();
 
     event_loop.run(move |event, _, control_flow| {
@@ -190,19 +195,42 @@ fn main() {
                     if let Some(r) = &pending { show_update(&webview, r); }
                 }
                 Ev::Upd(UpdMsg::Available(r)) => {
-                    if page_ready && !installing { show_update(&webview, &r); }
+                    checking = false;
+                    if want_install && !installing {
+                        // "Update now" found one: download and install it straight away.
+                        want_install = false;
+                        installing = true;
+                        let _ = webview.evaluate_script("window.SovMapDesktop&&SovMapDesktop.progress(0)");
+                        let p = proxy.clone();
+                        update::install(r.clone(), move |m| { let _ = p.send_event(Ev::Upd(m)); });
+                    } else if page_ready && !installing { show_update(&webview, &r); }
                     pending = Some(r);
                 }
+                Ev::Upd(UpdMsg::UpToDate) => {
+                    checking = false; want_install = false;
+                    let _ = webview.evaluate_script("window.SovMapDesktop&&SovMapDesktop.upToDate&&SovMapDesktop.upToDate()");
+                }
+                Ev::Upd(UpdMsg::CheckFailed) => {
+                    checking = false; want_install = false;
+                    let _ = webview.evaluate_script("window.SovMapDesktop&&SovMapDesktop.checkFailed&&SovMapDesktop.checkFailed()");
+                }
                 Ev::InstallUpdate => {
-                    if let (Some(r), false) = (pending.clone(), installing) {
+                    if installing {
+                        // already downloading
+                    } else if let Some(r) = pending.clone() {
                         installing = true;
                         let p = proxy.clone();
                         update::install(r, move |m| { let _ = p.send_event(Ev::Upd(m)); });
+                    } else if !checking {
+                        // Nothing known yet: ask GitHub now, and install if there's a newer version.
+                        checking = true; want_install = true;
+                        let p = proxy.clone();
+                        update::check_now(move |m| { let _ = p.send_event(Ev::Upd(m)); });
                     }
                 }
                 Ev::Upd(UpdMsg::Progress(f)) => { let _ = webview.evaluate_script(&format!("window.SovMapDesktop&&SovMapDesktop.progress({f})")); }
                 Ev::Upd(UpdMsg::Failed(e)) => {
-                    installing = false;
+                    installing = false; checking = false; want_install = false;
                     let _ = webview.evaluate_script(&format!("window.SovMapDesktop&&SovMapDesktop.failed({})", json!(e)));
                 }
                 Ev::Upd(UpdMsg::Ready) => { save(&window); update::restart(); }
